@@ -1,0 +1,165 @@
+%% ===========================================================================
+%% article.tex -- complete research article (Elsevier elsarticle class).
+%% Built from Elsevier's elsarticle-template-num-names.tex.
+%%
+%% Compile:  pdflatex article ; bibtex article ; pdflatex article ; pdflatex article
+%%
+%% Files: elsarticle.cls and elsarticle-num-names.bst (Elsevier bundle),
+%% references.bib, and the section/table files \input below.
+%% ===========================================================================
+\documentclass[preprint,12pt]{elsarticle}
+
+%% Use the option review to obtain double line spacing, e.g.
+%% \documentclass[preprint,review,12pt]{elsarticle}
+%% For a journal layout use e.g. \documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+%% Placeholder box for figures still to be produced. Replace each
+%% \figplaceholder{...} by \includegraphics[width=\linewidth]{<file>}.
+\newcommand{\figplaceholder}[1]{%
+  \fbox{\parbox[c][0.28\textheight][c]{0.9\linewidth}{\centering\small #1}}}
+%% \usepackage{lineno}   % uncomment together with \linenumbers below
+
+%% Target journal -- change as required
+\journal{Solar Energy}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Interpretable datasheet-to-parameter models for the photovoltaic
+single-diode model: SISSO symbolic regression on the CEC module database}
+
+%% ---- Authors and affiliations (TO BE COMPLETED BY THE AUTHORS) ----------
+\author[aff1]{First Author\corref{cor1}}
+\ead{corresponding.author@example.com}
+\author[aff1]{Second Author}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[aff1]{organization={Department, Organization},
+            addressline={Street address},
+            city={City},
+            postcode={Postcode},
+            state={State},
+            country={Country}}
+
+%% ---- Abstract ------------------------------------------------------------
+\begin{abstract}
+The five parameters of the photovoltaic single-diode model (SDM) are needed
+for energy-yield and system simulation. However, a manufacturer datasheet
+does not determine them uniquely, and current practice relies on
+module-by-module numerical or metaheuristic fitting, or on opaque
+machine-learning surrogates. We apply sure-independence screening and
+sparsifying operator (SISSO) symbolic regression to the California Energy
+Commission (CEC) module database. The aim is to derive explicit,
+interpretable relations between datasheet quantities and the reference SDM
+parameters. After removing duplicated datasheets, which make up 47\,\% of
+the database rows, 11\,376 unique modules remain. From 26 datasheet-only
+primary features, about $6\times10^{6}$ candidate expressions were
+generated per parameter. One- to three-term descriptors were then selected
+and evaluated on 600 unseen modules. Three-term closed-form expressions
+reproduce the reference light-generated current, series resistance,
+ideality factor and saturation current with test $R^2$ of 0.9996, 0.9956,
+0.982 and 0.955 ($\log_{10} I_o$), with mean absolute percentage errors of
+0.29\,\% for $I_L$ and 0.51\,\% for $n$. The descriptors recover known
+physics, including the scaling of $R_s$ with $V_{oc}/I_{sc}$ and the role
+of the temperature coefficients for $n$ and $I_o$. The shunt resistance is
+only partly determined by STC datasheet data ($R^2 = 0.65$ for
+$\log_{10} R_{sh}$), and additional terms bring little improvement, which
+quantifies its weak identifiability at database scale. Within-technology
+evaluation shows that overall scores can hide substantially lower accuracy
+within crystalline-silicon classes and for thin-film modules.
+Duplicate-free splits and per-technology metrics are therefore recommended
+for future surrogate models.
+\end{abstract}
+
+%% ---- Graphical abstract (optional; add an image file if required) ------
+%% \begin{graphicalabstract}
+%% \includegraphics{grabs}
+%% \end{graphicalabstract}
+
+%% ---- Highlights (max. 85 characters each, incl. spaces) -----------------
+\begin{highlights}
+\item SISSO yields explicit datasheet-to-SDM-parameter equations from 11\,376 modules
+\item Three-term models give test $R^2 \geq 0.955$ for $I_L$, $R_s$, $n$ and $I_o$
+\item Shunt resistance is only partly identifiable from STC datasheet data
+\item Descriptors recover known SDM physics; errors of $n$ and $I_o$ compensate
+\item 47\,\% duplicate rows and between-class spread can inflate reported accuracy
+\end{highlights}
+
+%% ---- Keywords --------------------------------------------------------------
+\begin{keyword}
+Photovoltaic module \sep Single-diode model \sep Parameter extraction \sep
+Symbolic regression \sep SISSO \sep CEC module database \sep
+Interpretable machine learning
+\end{keyword}
+
+\end{frontmatter}
+
+%% \linenumbers
+
+%% ===========================================================================
+%% Main text
+%% ===========================================================================
+\input{introduction}
+\input{literature_review}
+\input{lit_review_table}
+\input{materials_methods}
+\input{results_tables}
+\input{results_discussion}
+\input{conclusion}
+
+%% ===========================================================================
+%% End matter (TO BE COMPLETED BY THE AUTHORS)
+%% ===========================================================================
+\section*{CRediT authorship contribution statement}
+\textbf{First Author:} Conceptualization, Methodology, Software,
+Investigation, Writing -- original draft.
+\textbf{Second Author:} Supervision, Writing -- review \& editing.
+%% Edit to reflect the actual contributions (CRediT taxonomy).
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests
+or personal relationships that could have appeared to influence the work
+reported in this paper.
+
+\section*{Data availability}
+The CEC module data used, the analysis code (\texttt{run\_sisso\_sdm\_v2.py}
+and \texttt{paper/analysis/posthoc\_metrics.py}), the SISSO++ model files
+and the summary of all metrics are openly available at
+\url{https://github.com/hamzamaryam/sisso-sdm}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the
+writing process}
+During the preparation of this work the authors used Claude (Anthropic)
+to assist in drafting the manuscript text and tables from the authors'
+code, data and literature export. After using this tool, the authors
+reviewed and edited the content as needed and take full responsibility for
+the content of the publication.
+%% Keep, edit or remove according to how the tool was actually used and the
+%% journal's policy.
+
+\section*{Acknowledgements}
+%% Funding sources and acknowledgements.
+This research did not receive any specific grant from funding agencies in
+the public, commercial, or not-for-profit sectors.
+
+%% ===========================================================================
+%% References
+%% ===========================================================================
+\bibliographystyle{elsarticle-num-names}
+\bibliography{references}
+
+\end{document}
+\endinput

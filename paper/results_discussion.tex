@@ -13,7 +13,7 @@
 \subsection{Overall accuracy and identifiability hierarchy}
 \label{sec:res-overall}
 
-Table~\ref{tab:results} summarises the accuracy of the best SISSO
+Table~\ref{tab:results} and Fig.~\ref{fig:parity} summarise the accuracy of the best SISSO
 descriptors of dimension $D=1$--3 for the five parameters. With three
 terms, the descriptors reproduce the CEC reference parameters of the 600
 unseen modules with $R^2_\mathrm{test,orig} = 0.9996$ for $I_L$, 0.9956
@@ -25,6 +25,13 @@ is 0.29\,\% for $I_L$ and 0.51\,\% for $n$. Of the $I_o$ predictions,
 95.8\,\% fall within a factor of two of the reference value, with a median
 factor error of 1.10. For $R_{sh}$ the median factor error is 1.24, and
 17.3\,\% of the modules are mispredicted by more than a factor of two.
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: five parity plots (predicted vs.\ reference, test set, coloured by technology). Data: \texttt{runs/<target>/models/test\_dim\_3\_model\_0.dat}.}
+\caption{Parity plots of the three-term SISSO predictions against the CEC reference values for the 600 test modules: (a) $I_L$, (b) $\log_{10} I_o$, (c) $n$, (d) $R_s$, (e) $\log_{10}(R_{sh}I_{sc}/V_{oc})$. Markers coloured by technology; the diagonal marks perfect agreement.}
+\label{fig:parity}
+\end{figure}
 
 The answer to RQ1 is therefore positive for four of the five parameters.
 Explicit expressions of at most three terms, built only from datasheet
@@ -53,7 +60,7 @@ technologies.
 \subsection{Accuracy versus descriptor complexity}
 \label{sec:res-complexity}
 
-Increasing the descriptor dimension improves every target, but with
+Increasing the descriptor dimension improves every target (Fig.~\ref{fig:complexity}), but with
 strongly diminishing and target-specific returns (Table~\ref{tab:results};
 RQ3). Going from one to three terms reduces the test RMSE by 28\,\% for
 $I_L$, 29\,\% for $\log_{10} I_o$, 44\,\% for $n$, 36\,\% for $R_s$ and
@@ -64,6 +71,13 @@ from 0.0295 to 0.0181. $R_{sh}$ improves steadily but slowly, from
 $R^2=0.620$ to 0.688 for the normalised target. This indicates that the
 missing information is not recovered by more complex combinations of the
 same inputs.
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: RMSE$_\mathrm{test}$/RMSE$_\mathrm{test}(D{=}1)$ and $\Delta R^2$ vs.\ $D=1,2,3$ (from \texttt{runs/summary.csv}).}
+\caption{Test RMSE (normalised by the 1D value) and train--test gap $\Delta R^2$ as a function of descriptor dimension $D$ for the five parameters.}
+\label{fig:complexity}
+\end{figure}
 
 The descriptors generalise well. The train--test gap $\Delta R^2$ is
 negative or below 0.014 for $I_L$, $I_o$, $n$ and $R_s$ at all
@@ -142,7 +156,7 @@ normalised target with $\rho=-0.74$. The secant slope proxy
 $V_{mp}/(I_{sc}-I_{mp})$, normalised in the same way, gives $\rho=0.73$.
 The three-term descriptor adds comparatively little to this information.
 Its residuals reveal the characteristic signature of an under-determined
-target (Table~\ref{tab:diagnostics}). The predictions are compressed
+target (Table~\ref{tab:diagnostics}, Fig.~\ref{fig:rsh}). The predictions are compressed
 towards the mean: their standard deviation is 0.86 times that of the
 reference values. Modules in the lowest three quartiles of $R_{sh}$ are
 overestimated on average (mean residual $+0.04$ to $+0.19$ decades), and
@@ -155,9 +169,16 @@ search. It is consistent with the existence of a one-parameter family of
 admissible SDM solutions for given cardinal points
 \citep{Toledo2021depth,CardenasBravo2024parameters}.
 
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: $R_{sh}$ residual vs.\ reference scatter with quartile mean residuals.}
+\caption{Residuals of the three-term $R_{sh}$ descriptor (prediction $-$ reference, in decades) against the reference $\log_{10}(R_{sh}I_{sc}/V_{oc})$ for the test set, with quartile means; the negative trend shows the compression of the predictions towards the mean.}
+\label{fig:rsh}
+\end{figure}
+
 \begin{table*}[!htbp]
 \centering
-\footnotesize
+\scriptsize
 \begin{threeparttable}
 \caption{Additional diagnostics of the three-term descriptors on the 600
 test modules.}
@@ -205,10 +226,17 @@ $R^2$ as in Eq.~\eqref{eq:r2}.
 \label{sec:res-tech}
 
 Evaluating Eq.~\eqref{eq:r2} within each technology class
-(Table~\ref{tab:tech}) shows where the database-wide descriptors transfer
+(Table~\ref{tab:tech}, Fig.~\ref{fig:tech}) shows where the database-wide descriptors transfer
 and where they do not (RQ5). For $I_L$ and $n$ the within-class $R^2$ is at
 least 0.97 in all three classes, so these descriptors rank modules
 correctly within each technology as well as across them.
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: grouped bar chart of $R^2$ (overall, mono-c-Si, multi-c-Si, thin film) for each parameter.}
+\caption{Overall versus within-technology coefficient of determination of the three-term descriptors on the test set (mono-c-Si, $n=312$; multi-c-Si, $n=265$; thin film, $n=23$).}
+\label{fig:tech}
+\end{figure}
 
 For $R_s$ the overall $R^2$ of 0.996 is misleading. Thin-film modules have
 a median $R_s$ of 6.6\,$\Omega$, twenty times that of crystalline modules

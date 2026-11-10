@@ -43,7 +43,16 @@ name the California Energy Commission (CEC) module database explicitly,
 whereas the single RTC France solar cell is the benchmark in 79 records.
 Sections~\ref{sec:lit-sdm}--\ref{sec:lit-sr} review these streams, and
 Section~\ref{sec:lit-gaps} distils the research gaps this work addresses.
-Table~\ref{tab:litreview} summarises representative studies.
+Table~\ref{tab:litreview} summarises representative studies, and
+Fig.~\ref{fig:biblio} shows the growth of the corpus by method family.
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: bar chart of records per year stacked by method family (from the Scopus export).}
+\caption{Scopus records on SDM parameter identification (963 records, 2004--2027) per publication year, stacked by method family identified by keyword screening (metaheuristic, analytical/explicit, numerical, machine learning, symbolic regression).}
+\label{fig:biblio}
+\end{figure}
+
 
 \subsection{The single-diode model and the identification problem}
 \label{sec:lit-sdm}
@@ -55,7 +64,7 @@ $N_s$ series-connected cells as
       - \frac{V + I R_s}{R_{sh}},
   \label{eq:sdm}
 \end{equation}
-where $V_t = k_B T/q$ is the thermal voltage. The five unknowns are the
+where $V_t = k_B T/q$ is the thermal voltage (equivalent circuit in Fig.~\ref{fig:circuit}). The five unknowns are the
 light-generated current $I_L$, the diode saturation current $I_o$, the
 ideality factor $n$, and the series and shunt resistances $R_s$ and
 $R_{sh}$. A datasheet gives only the three cardinal points
@@ -72,6 +81,13 @@ parameter so that $\beta_{oc}$ and $\gamma_r$ are reproduced as well
 thousands of commercial modules, which is why the CEC database is a
 natural testbed for learning the datasheet-to-parameter mapping at scale
 \citep{Deville2025parameter,DePaula2024comparative}.
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: SDM equivalent circuit and schematic $I$--$V$ curve with cardinal points.}
+\caption{Equivalent circuit of the single-diode model with the five parameters $I_L$, $I_o$, $n$, $R_s$ and $R_{sh}$, and a schematic $I$--$V$ curve marking the three datasheet cardinal points $(0,I_{sc})$, $(V_{mp},I_{mp})$ and $(V_{oc},0)$.}
+\label{fig:circuit}
+\end{figure}
 
 \subsection{Analytical and explicit datasheet-based methods}
 \label{sec:lit-analytical}

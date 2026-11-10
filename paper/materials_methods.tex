@@ -8,13 +8,20 @@
 \section{Materials and methods}
 \label{sec:methods}
 
-The workflow has four stages: (i)~preparation of a duplicate-free set of
+The workflow (Fig.~\ref{fig:workflow}) has four stages: (i)~preparation of a duplicate-free set of
 commercial modules with reference single-diode parameters; (ii)~construction
 of datasheet-only primary features; (iii)~SISSO regression of each parameter
 on an exhaustively generated feature space; and (iv)~hold-out evaluation.
 All stages are implemented in one Python script,
 \texttt{run\_sisso\_sdm\_v2.py}, which is openly available together with
 the data and the full results (Section~\ref{sec:methods-repro}).
+
+\begin{figure}[!htbp]
+\centering
+\figplaceholder{Figure placeholder: flowchart of data preparation, feature construction, SISSO and evaluation.}
+\caption{Workflow of this study: CEC database $\rightarrow$ cleaning and de-duplication (21\,504 $\rightarrow$ 11\,376 modules) $\rightarrow$ 26 primary features $\rightarrow$ SISSO feature construction (rung 2, $\sim6\times10^{6}$ candidates), SIS and $\ell_0$ selection ($D=1$--3) $\rightarrow$ hold-out evaluation on 600 test modules.}
+\label{fig:workflow}
+\end{figure}
 
 % ---------------------------------------------------------------------------
 \subsection{Data source}
@@ -38,7 +45,7 @@ is therefore
   \label{eq:n}
 \end{equation}
 and it is supplied as an additional column of the input file
-(\texttt{CEC\_Modules\_with\_ideality\_factor\_revised.csv}). We verified
+(\texttt{CEC\_\allowbreak Modules\_\allowbreak with\_\allowbreak ideality\_\allowbreak factor\_\allowbreak revised.csv}). We verified
 that Eq.~\eqref{eq:n} reproduces this column exactly for all modules. The
 file stores one module per column and is transposed on reading.
 
@@ -55,7 +62,7 @@ for each module.
 All numerical fields were converted to floating point. Modules with a
 missing or non-finite value in any datasheet feature, categorical field or
 target were removed. Physically valid entries were then enforced:
-$I_L, I_o, n, R_s, R_{sh}, I_{sc}, V_{oc}, I_{mp}, V_{mp}, N_s, A_c > 0$ and
+$I_L$, $I_o$, $n$, $R_s$, $R_{sh}$, $I_{sc}$, $V_{oc}$, $I_{mp}$, $V_{mp}$, $N_s$, $A_c > 0$ and
 $I_{mp} < I_{sc}$. The last condition is required for the logarithmic
 feature $\log_{10}(1-I_{mp}/I_{sc})$. These filters left 21\,504 modules. No
 further outlier removal was applied, so the ideality factor, for example,

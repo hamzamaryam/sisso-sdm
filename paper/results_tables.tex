@@ -40,7 +40,7 @@ Wall time per target & 149--153\,s (feature space $\approx$90\,s, SIS+$\ell_0$ $
 % ---------------------------------------------------------------------------
 \begin{table*}[!htbp]
 \centering
-\footnotesize
+\scriptsize
 \begin{threeparttable}
 \caption{Accuracy of the SISSO descriptors of dimension $D=1$--3 for each SDM
 parameter (2400 training / 600 test modules). Errors are in the units of the
@@ -48,6 +48,7 @@ fitted quantity. $R^2_\mathrm{train}$ and $R^2_\mathrm{test}$ are the squared
 Pearson correlations reported by SISSO++; $R^2_\mathrm{test,orig}$ is the
 coefficient of determination of Eq.~\eqref{eq:r2}.}
 \label{tab:results}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llcccccccc@{}}
 \toprule
 Parameter & Fitted quantity (unit) & $D$ & RMSE$_\mathrm{train}$ & RMSE$_\mathrm{test}$ & MAE$_\mathrm{test}$ & $R^2_\mathrm{train}$ & $R^2_\mathrm{test}$ & $\Delta R^2$\tnote{a} & $R^2_\mathrm{test,orig}$\tnote{b} \\
@@ -140,25 +141,25 @@ indicator was selected for any target.
 % ---------------------------------------------------------------------------
 \begin{table*}[!htbp]
 \centering
-\footnotesize
+\scriptsize
 \begin{threeparttable}
 \caption{Error of the 3D descriptors on the 600 test modules in physical
 terms, and coefficient of determination within each technology class.}
 \label{tab:tech}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
- & \multicolumn{3}{c}{Overall test error} & \multicolumn{3}{c}{$R^2_\mathrm{test}$ within technology\tnote{a}} \\
+ & \multicolumn{3}{c}{Overall test error} & \multicolumn{3}{c}{$R^2_\mathrm{test}$ within class\tnote{a}} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Parameter & Metric & Value & Max.\ abs.\ error & Mono-c-Si ($n{=}312$) & Multi-c-Si ($n{=}265$) & Thin film ($n{=}23$) \\
+Parameter & Metric & Value & Max.\ abs.\ error & \begin{tabular}[b]{@{}c@{}}Mono-c-Si\\($n{=}312$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Multi-c-Si\\($n{=}265$)\end{tabular} & \begin{tabular}[b]{@{}c@{}}Thin film\\($n{=}23$)\end{tabular} \\
 \midrule
 $I_L$    & MAPE                          & 0.29\,\%  & 0.303\,A & 0.999 & 0.998 & 0.999 \\
 $n$      & MAPE                          & 0.51\,\%  & 0.341    & 0.996 & 0.992 & 0.970 \\
 $R_s$    & MAPE                          & 12.8\,\%  & 2.23\,$\Omega$ & 0.678 & 0.893 & 0.989 \\
-$I_o$    & median / P90 factor error\tnote{b} & 1.10 / 1.40 & 2.70 decades & 0.974 & 0.974 & 0.671 \\
-         & within factor 2               & 95.8\,\% &  &  &  &  \\
-$R_{sh}$ & median / P90 factor error\tnote{b} & 1.24 / 2.54 & 1.77 decades & 0.618 & 0.659 & 0.461 \\
-         & within factor 2               & 82.7\,\% &  &  &  &  \\
+$I_o$    & med./P90 factor\tnote{b} & 1.10 / 1.40 & 2.70 dec. & 0.974 & 0.974 & 0.671 \\
+         & within $\times2$ & 95.8\,\% &  &  &  &  \\
+$R_{sh}$ & med./P90 factor\tnote{b} & 1.24 / 2.54 & 1.77 dec. & 0.618 & 0.659 & 0.461 \\
+         & within $\times2$ & 82.7\,\% &  &  &  &  \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
@@ -167,9 +168,9 @@ the fitted space of Table~\ref{tab:results} ($\log_{10}$ for $I_o$ and the
 normalised $R_{sh}$). A low within-class $R^2$ despite a high overall $R^2$
 means the descriptor mainly separates the classes rather than ranking
 modules within one class.
-\item[b] Factor error $=10^{|\hat{y}-y|}$ for the $\log_{10}$-fitted targets.
+\item[b] Median and 90th percentile of the factor error $10^{|\hat{y}-y|}$ for the $\log_{10}$-fitted targets.
 For $R_{sh}$ the factor is identical for $R_{sh}$ itself, because the
-normalisation $I_{sc}/V_{oc}$ is known exactly.
+normalisation $I_{sc}/V_{oc}$ is known exactly. Max.\ abs.\ errors of the log-fitted targets are in decades (dec.).
 \end{tablenotes}
 \end{threeparttable}
 \end{table*}
