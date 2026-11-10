@@ -1,0 +1,73 @@
+% ===========================================================================
+% lit_review_table.tex  --  Table: representative SDM parameter-identification
+% studies vs. the present work.
+% Requires in the preamble:
+%   \usepackage{booktabs,tabularx,amssymb,threeparttable}
+% Use \input{lit_review_table} where the table should appear.
+% ===========================================================================
+
+\providecommand{\yes}{\checkmark}
+\providecommand{\no}{$\times$}
+\providecommand{\prt}{$\sim$}
+\providecommand{\na}{--}
+
+\begin{table*}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{threeparttable}
+\caption{Representative studies on single-diode-model (SDM) parameter
+identification, classified by approach and by the properties needed for a
+transferable, interpretable datasheet-to-parameter model.
+DS: datasheet values only (no measured $I$--$V$ curve);
+DB: evaluated on $\geq$1000 commercial modules;
+CF: parameters obtained from closed-form expressions (no per-module
+iterative solution or optimisation);
+DD: data-driven (relation learned from data);
+IM: the input--parameter mapping is human-readable.}
+\label{tab:litreview}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}ccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Study & Approach & Data / scale & DS & DB & CF & DD & IM & Main limitation relative to the present work \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Analytical and explicit datasheet methods}}\\
+\citet{Sera2007panel} & Five-parameter SDM from datasheet equations & Datasheet, few modules & \yes & \no & \no & \no & \yes & Equations solved per module; small validation set \\
+\citet{DeSoto2006improvement} & Five-parameter model closed with $\beta_{oc}$ & Datasheet + outdoor data, few modules & \yes & \no & \no & \no & \yes & Nonlinear solve per module \\
+\citet{Dobos2012improved} & CEC six-parameter calculator (adds \emph{Adjust}) & Basis of CEC/SAM library & \yes & \yes & \no & \no & \yes & Nonlinear solve per module; reference set used here \\
+\citet{Laudani2014identification} & Reduced forms (two free unknowns) & Datasheet, selected modules & \yes & \no & \prt & \no & \yes & Remaining unknowns still solved numerically \\
+\citet{Batzelis2016method} & Analytical $n$--$V_{oc}$ relation via temperature coefficients & Datasheet + outdoor tests, c-Si & \yes & \no & \yes & \no & \yes & Approximations; few modules; c-Si only \\
+\citet{Toledo2021depth} & Feasible domain of SDM parameters & 8835 CEC datasheets & \yes & \yes & \prt & \no & \yes & Gives admissible range, not the fitted value \\
+\citet{CardenasBravo2024parameters} & Inequalities and one-parameter domain & Synthetic + CEC/NREL databases & \yes & \yes & \prt & \no & \yes & Same as above \\
+\citet{PedrozaDiaz2025review} & Review/benchmark of explicit $I$--$V$ models & Many technologies & \prt & \no & \yes & \no & \prt & Most accurate explicit models lack physical meaning \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Deterministic extraction from measured curves}}\\
+\citet{JavierToledo2018step} & Two-step linear least squares & Measured $I$--$V$ curves & \no & \no & \prt & \no & \yes & Needs a full measured curve \\
+\citet{Calasan2020root} & Exact Lambert-$W$ RMSE; audit of 69 methods & RTC France cell & \no & \no & \na & \no & \na & Benchmark-centred; single device \\
+\citet{Hansen2019determining} & Joint $R_s$ determination & Simulated + measured curves & \no & \no & \no & \no & \yes & Needs curves; one parameter \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Metaheuristic optimisation}}\\
+\citet{Ishaque2011improved} & Differential evolution & Datasheet, 3 modules & \yes & \no & \no & \no & \na & Stochastic search per module \\
+\citet{Biswas2019parameter} & L-SHADE on cardinal points & Datasheet, few modules & \yes & \no & \no & \no & \na & Per-module search; non-unique optimum \\
+\citet{LoBrano2026open} & Open-source genetic algorithm & $\approx$20\,000 SAM/CEC modules & \yes & \yes & \no & \no & \na & $\approx$6\,s search per module; no transferable relation \\
+\citet{Wang2024depth} & Sensitivity analysis + several optimisers & Public module dataset & \no & \no & \no & \no & \na & Shows coupled $I_o$, $R_s$, $n$ lose physical meaning \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Machine-learning surrogates}}\\
+\citet{Laudani2015hybrid} & Neural network + reduced forms & Datasheet data & \yes & \no & \no & \yes & \no & Direct 5-output network found difficult; black box \\
+\citet{Abdellatif2022parameters} & MLP / RBF networks, PSO-generated targets & Datasheets of many modules\tnote{a} & \yes & \prt & \no & \yes & \no & Optimiser-generated labels; black box \\
+\citet{Inbamani2023predicting} & 19 ML regressors on Newton--Raphson targets & Several panels & \yes & \no & \no & \yes & \no & Small data; black box \\
+\citet{Batiyah2025deep} & Deep neural network & Thousands of simulated Simulink modules & \yes & \prt & \no & \yes & \no & Synthetic targets; black box \\
+\citet{Delibas2026computationally} & Taylor expansion + gradient boosting (gray box) & 4 training / 1 test device & \no & \no & \no & \yes & \prt & Very few devices \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Symbolic regression}}\\
+\citet{AlSubhi2020parameters,AlSubhi2024efficient} & Eureqa symbolic regression, one equation per parameter & Simulated Simulink library, poly/mono c-Si & \yes & \prt & \yes & \yes & \yes & Synthetic targets; c-Si only; no duplicate-aware split; non-exhaustive search \\
+\midrule
+\textbf{This work} & SISSO (rung 2, $\sim$6.2$\times$10$^{6}$ candidates), 1--3D descriptors & 11\,376 unique CEC modules (3000-sample split 2400/600) & \yes & \yes & \yes & \yes & \yes & $R_{sh}$ remains weakly identifiable ($R^2\approx0.65$) \\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\scriptsize
+\item \yes: yes; \prt: partly; \no: no; \na: not applicable (no input--parameter mapping is produced).
+Classification of prior work is based on the titles and abstracts in the Scopus export.
+\item[a] Number of modules not stated in the abstract.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}

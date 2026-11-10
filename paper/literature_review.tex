@@ -1,0 +1,285 @@
+% ===========================================================================
+% literature_review.tex
+% Literature review for: Symbolic (SISSO) regression of single-diode-model
+% parameters from datasheet quantities across the CEC module database.
+%
+% Requires: natbib (\citep, \citet), amsmath, booktabs, threeparttable /
+% tabularx (for the tables in lit_review_table.tex and results_tables.tex).
+% Bibliography: references.bib
+% ===========================================================================
+
+\section{Literature review}
+\label{sec:litreview}
+
+\subsection{Scope and screening of the literature}
+\label{sec:lit-scope}
+
+The review is based on a Scopus export of 963 records on parameter
+identification of the photovoltaic (PV) single-diode model (SDM), published
+between 2004 and 2026 (two further records are listed as in press for 2027).
+The corpus contains 669 journal articles, 273 conference papers and 21 review
+articles. The main outlets are \textit{Solar Energy} (60 records),
+\textit{Energy Conversion and Management} (49), \textit{Renewable Energy}
+(31), \textit{Energy Reports} (30), \textit{IEEE Journal of Photovoltaics}
+(30) and \textit{Energies} (29). Output has grown steadily: 97 records up to
+2015, 266 in 2016--2020, 274 in 2021--2023 and 326 from 2024 onwards. The
+problem is therefore far from settled.
+
+To map the field we screened titles, abstracts and author and index keywords
+for method-specific terms. The categories overlap, since one paper can, for
+example, use a metaheuristic on datasheet data. Population-based or
+metaheuristic optimisation appears in 460 records (47.8\,\%). Analytical,
+explicit or approximate formulations appear in 256 (26.6\,\%), and
+deterministic numerical schemes (Newton--Raphson, Lambert-$W$, iterative or
+least-squares fitting) in 291 (30.2\,\%). Datasheet or manufacturer data are
+used in 244 records (25.3\,\%), and double- or triple-diode models are
+treated in 343 (35.6\,\%). By contrast, only 50 records (5.2\,\%) use any
+machine-learning (ML) or data-driven surrogate, only two
+\citep{AlSubhi2020parameters,AlSubhi2024efficient} derive symbolic
+closed-form expressions with a symbolic-regression tool (Eureqa), and none
+uses sure-independence screening and sparsifying operator (SISSO)
+regression \citep{Ouyang2018sisso,Purcell2022sissopp}. Only eight records
+name the California Energy Commission (CEC) module database explicitly,
+whereas the single RTC France solar cell is the benchmark in 79 records.
+Sections~\ref{sec:lit-sdm}--\ref{sec:lit-sr} review these streams, and
+Section~\ref{sec:lit-gaps} distils the research gaps this work addresses.
+Table~\ref{tab:litreview} summarises representative studies.
+
+\subsection{The single-diode model and the identification problem}
+\label{sec:lit-sdm}
+
+At reference conditions the SDM writes the terminal current of a module of
+$N_s$ series-connected cells as
+\begin{equation}
+  I = I_L - I_o\left[\exp\!\left(\frac{V + I R_s}{n N_s V_t}\right) - 1\right]
+      - \frac{V + I R_s}{R_{sh}},
+  \label{eq:sdm}
+\end{equation}
+where $V_t = k_B T/q$ is the thermal voltage. The five unknowns are the
+light-generated current $I_L$, the diode saturation current $I_o$, the
+ideality factor $n$, and the series and shunt resistances $R_s$ and
+$R_{sh}$. A datasheet gives only the three cardinal points
+$(0,I_{sc})$, $(V_{mp},I_{mp})$ and $(V_{oc},0)$. It also gives the
+condition $\mathrm{d}P/\mathrm{d}V = 0$ at the maximum power point and the
+temperature coefficients $\alpha_{sc}$, $\beta_{oc}$ and $\gamma_r$. The
+three cardinal points and the maximum-power condition yield four
+equations, so an additional relation is needed to close the system. De
+Soto~et~al.\ \citep{DeSoto2006improvement} close it with the
+open-circuit-voltage temperature coefficient. The CEC parameter set
+distributed with the System Advisor Model adds a sixth, \emph{Adjust},
+parameter so that $\beta_{oc}$ and $\gamma_r$ are reproduced as well
+\citep{Dobos2012improved}. Fits of this kind have been produced for
+thousands of commercial modules, which is why the CEC database is a
+natural testbed for learning the datasheet-to-parameter mapping at scale
+\citep{Deville2025parameter,DePaula2024comparative}.
+
+\subsection{Analytical and explicit datasheet-based methods}
+\label{sec:lit-analytical}
+
+The earliest and most cited line of work extracts the five parameters from
+datasheet values alone. It does so through algebraic manipulation of
+Eq.~\eqref{eq:sdm} plus simplifying assumptions. Sera~et~al.\
+\citep{Sera2007panel} (772 citations in the corpus) built a five-parameter
+model exclusively from datasheet values, and Celik and Acikgoz
+\citep{Celik2007modelling} compared four- and five-parameter variants
+against outdoor measurements. Laudani~et~al.\ \citep{Laudani2014identification}
+showed that suitable manipulations separate the independent from the
+dependent unknowns: the resulting \emph{reduced forms} leave only two free
+parameters and greatly reduce computational cost. Batzelis and
+Papathanassiou \citep{Batzelis2016method} derived fully analytical
+expressions based on an explicit relation between the ideality factor and
+the open-circuit voltage, formulated through the temperature coefficients.
+This is a physically motivated link between $n$ and $\beta_{oc}$, and it is
+directly relevant to the descriptors identified in this work. Orioli and Di
+Gangi \citep{Orioli2013procedure} used empirical correlations, built from a
+survey of more than one hundred module characteristics, to compensate for
+missing datasheet information. Pedroza-D\'iaz~et~al.\
+\citep{PedrozaDiaz2025review} recently reviewed explicit models and found
+that the most accurate ones have parameters that ``lack physical sense''.
+Accuracy and physical interpretability can therefore pull in different
+directions.
+
+Two studies used the CEC database itself as a test set for analytical
+methods. Toledo~et~al.\ \citep{Toledo2021depth} expressed four of the five
+parameters as explicit functions of the fifth. They used these functions to
+determine the feasible domain of each parameter for 8835 CEC datasheets,
+showing that the cardinal points alone admit a one-parameter family of
+solutions. Similarly, C\'ardenas-Bravo~et~al.\
+\citep{CardenasBravo2024parameters} derived the inequalities a valid SDM
+must satisfy and analysed the CEC and NREL databases with a fast
+single-parameter algorithm. Both works characterise \emph{what is
+admissible} for each module. Neither learns \emph{which} admissible value
+the reference fits actually take as a function of the datasheet, which is
+the mapping sought here.
+
+\subsection{Deterministic numerical extraction}
+\label{sec:lit-numerical}
+
+When a measured $I$--$V$ curve is available, deterministic methods are
+fast and reproducible. Examples include the two-step linear least-squares
+method \citep{JavierToledo2018step}, separable nonlinear least squares
+\citep{Xu2022separable} and $\mathrm{d}I/\mathrm{d}V$-assisted extraction
+\citep{Xu2023single}. Lambert-$W$-based formulations make the implicit
+current explicit, and Nassar-Eddine~et~al.\ \citep{NassarEddine2016parameter}
+compared them with iterative solvers. \'Calasan~et~al.\
+\citep{Calasan2020root} showed that the RMSE reported by most of 69
+published methods for the RTC France cell was computed incorrectly,
+because the exact model current was not used. Toledo~et~al.\
+\citep{Toledo2022quick} proposed a fast and accurate strategy for
+evaluating the Lambert-$W$ solution, since optimisers have to solve the
+characteristic equation thousands of times. Hansen and King
+\citep{Hansen2019determining} demonstrated that classical series-resistance
+estimators differ systematically from the $R_s$ of the SDM equation and
+must instead be determined jointly with the other parameters. These
+methods are accurate per curve, but they require measured $I$--$V$ data
+that are not available at the design stage or for most catalogue modules.
+
+\subsection{Metaheuristic optimisation}
+\label{sec:lit-metaheuristic}
+
+Metaheuristic optimisation is by far the largest stream, appearing in
+nearly half of the corpus. Early differential-evolution variants
+\citep{Ishaque2011improved,Jiang2013parameter} were followed by a long
+series of new or hybridised algorithms. Examples include generalised
+oppositional teaching--learning \citep{Chen2016parameters},
+opposition-based whale optimisation \citep{AbdElaziz2018parameter},
+mutation-boosted Harris hawks \citep{Ridha2020boosted} and generalised
+normal-distribution optimisation \citep{Zhang2020generalized}. These
+studies are surveyed by several reviews
+\citep{Chin2015cell,Humada2016cell,Abbassi2018identification,Younis2022comprehensive,Fahim2022comprehensive,Deotti2023survey}.
+Some methods operate on datasheet data alone: Biswas~et~al.\
+\citep{Biswas2019parameter} used L-SHADE to match the three cardinal points
+to an error below $10^{-12}$. Lo~Brano \citep{LoBrano2026open} released an
+open-source genetic-algorithm workflow validated on about 20\,000 SAM/CEC
+modules, with a median runtime of 6\,s per module.
+
+Three limitations recur in this stream. First, every module requires a new
+stochastic search, and the result is a set of numbers rather than a
+transferable relation between datasheet quantities and parameters. Second,
+algorithms are mostly ranked on a handful of benchmark devices (RTC France
+appears in 79 records), so performance across thousands of commercial
+modules is rarely established. Third, Wang~et~al.\ \citep{Wang2024depth}
+found that parameters returned by metaheuristics need not have physical
+meaning, because $I_o$, $R_s$ and $n$ influence the $I$--$V$ curve in a
+strongly coupled way. A low curve RMSE therefore does not guarantee correct
+individual parameters.
+
+\subsection{Identifiability, compensation and the shunt resistance}
+\label{sec:lit-identifiability}
+
+The coupling just described is a structural property of the problem.
+Zaharatos~et~al.\ \citep{Zaharatos2015estimability} used data cloning to
+detect inestimability of SDM parameters from noisy curves. Rhouma~et~al.\
+\citep{Rhouma2017simple} and Gastli~et~al.\ \citep{Gastli2015extraction}
+obtained large sets of parameter combinations that give quasi-identical
+$I$--$V$ curves. Sabadus and Paulescu \citep{Sabadus2023extraction} showed
+that $I_o$ and $n$ compensate each other to preserve $V_{oc}$ and that,
+without extra information, infinitely many parameter sets fit the STC
+curve. Sensitivity analyses \citep{Siddiqui2013improved,Shen2026sensitivity,Calasan2026impact}
+confirm that the parameters differ widely in how strongly they affect the
+curve. Of the five, the shunt resistance is the least constrained by
+datasheet information. It mainly controls the slope near short circuit,
+which the cardinal points barely sample, so estimates from different
+extraction methods diverge widely for $R_{sh}$
+\citep{Hussen2026comparative,Wang2024depth}. Any datasheet-only model
+should therefore be expected to predict the parameters with markedly
+different accuracy. A study that quantifies this hierarchy on a large,
+consistently fitted database is still missing.
+
+\subsection{Machine-learning surrogates}
+\label{sec:lit-ml}
+
+Several groups have treated the datasheet-to-parameter problem as
+supervised regression. Laudani~et~al.\ \citep{Laudani2015hybrid} reported
+that directly predicting all five parameters with a
+multiple-input--multiple-output neural network is ``a very difficult
+task''. They therefore predicted only two parameters with the network and
+recovered the other three from reduced forms. Abdellatif~et~al.\
+\citep{Abdellatif2022parameters} trained multilayer-perceptron and
+radial-basis-function networks on datasheet information of many modules,
+with targets generated by particle swarm optimisation. Shah
+\citep{Shah2020cell} formulated extraction as multi-target regression.
+Inbamani and Prabha \citep{Inbamani2023predicting} compared 19 ML
+regressors on parameters obtained by Newton--Raphson. Deep neural networks
+trained on thousands of modules simulated with the MATLAB/Simulink PV block
+were proposed by Al-Subhi~et~al.\ \citep{AlSubhi2024parameters} and
+Batiyah~et~al.\ \citep{Batiyah2025deep}. Gray-box hybrids combine physical
+expansions with gradient boosting \citep{Delibas2026computationally} or
+neural networks \citep{Angulo2024neural,Wang2025performance}.
+
+These surrogates are fast once trained. However, they share three
+weaknesses that matter for engineering use. They are black boxes: the
+learned mapping cannot be inspected, checked against device physics or
+transferred to a new tool as an equation. Their training targets are
+mostly synthetic, coming from a simulator or from the authors' own
+optimiser, rather than from an independent, community-maintained parameter
+set. Finally, no title, abstract or keyword list in the corpus mentions
+controlling for duplicated modules. Commercial databases list many power classes, or
+re-branded products, with identical datasheet rows and identical fitted
+parameters. A random train/test split then places copies of training
+samples in the test set and inflates the reported accuracy.
+
+\subsection{Symbolic regression and interpretable descriptors}
+\label{sec:lit-sr}
+
+Symbolic regression returns models as explicit equations and so addresses
+the interpretability gap. Within the corpus it is represented only by
+Al-Subhi \citep{AlSubhi2020parameters,AlSubhi2024efficient}. That work used
+the commercial Eureqa engine to derive one closed-form expression per SDM
+parameter for poly- and monocrystalline silicon. The training data were
+simulated with the Simulink module library, and validation was against a
+small number of commercial and experimental modules. The resulting
+equations are attractive for their simplicity, but they inherit the
+limitations of the simulator. They were not trained on, or tested against,
+a large independent database of reference fits, and the genetic-programming
+search gives no guarantee of finding the optimal sparse descriptor for a
+given complexity.
+
+SISSO \citep{Ouyang2018sisso} combines exhaustive, physics-guided
+construction of candidate features through recursive application of
+algebraic operators with sure-independence screening and an
+$\ell_0$-regularised selection of the best $D$-dimensional linear
+combination. Developed in materials informatics, it has an efficient
+open-source implementation, SISSO++ \citep{Purcell2022sissopp}. It makes
+descriptor complexity an explicit, controllable choice. It also naturally
+accommodates physics-informed primary features, such as the fill factor,
+$I_{mp}/I_{sc}$ ratios and per-cell voltages, and supports multi-task
+learning across device classes. To the best of our knowledge, and
+consistent with the screening in Section~\ref{sec:lit-scope}, SISSO has not
+been applied to PV equivalent-circuit parameters.
+
+\subsection{Research gaps}
+\label{sec:lit-gaps}
+
+The review leads to the following gaps, which this study addresses.
+\begin{enumerate}
+  \item[\textbf{G1}] \textbf{No transferable, explicit datasheet-to-parameter
+    relations learned from a large reference database.} Analytical methods
+    need closing assumptions, metaheuristics return numbers per module, and
+    ML surrogates are black boxes trained mostly on synthetic targets.
+    Interpretable expressions have been derived only from simulated data
+    \citep{AlSubhi2020parameters,AlSubhi2024efficient}.
+  \item[\textbf{G2}] \textbf{No quantified identifiability hierarchy at
+    database scale.} The literature establishes that the parameters are
+    coupled and that $R_{sh}$ is weakly constrained
+    \citep{Sabadus2023extraction,Wang2024depth,Toledo2021depth}. However, it
+    does not quantify how much of each parameter's variance across
+    commercial modules is explained by datasheet information alone.
+  \item[\textbf{G3}] \textbf{Accuracy versus complexity is rarely made
+    explicit.} Explicit models trade accuracy against physical meaning
+    \citep{PedrozaDiaz2025review}, but no study reports how prediction error
+    falls as the complexity of a closed-form model is increased in a
+    controlled way.
+  \item[\textbf{G4}] \textbf{Physical content of data-driven models is not
+    examined.} Black-box surrogates cannot reveal which datasheet
+    quantities govern each parameter. Physically motivated links, such as
+    the dependence of $n$ on $\beta_{oc}$ \citep{Batzelis2016method}, remain
+    untested on large data.
+  \item[\textbf{G5}] \textbf{Generalisation across technologies and
+    evaluation hygiene.} Methods are benchmarked on a few devices,
+    dominantly RTC France, and duplicate-aware splits and per-technology
+    error reporting are absent.
+\end{enumerate}
+The research questions formulated in Section~\ref{sec:rq} map one-to-one
+onto these gaps. They are answered with the results in
+Tables~\ref{tab:setup}--\ref{tab:tech}.

@@ -1,0 +1,27 @@
+% Minimal wrapper to compile the literature review, tables and research
+% questions on their own. In the article, \input the four section/table
+% files and add the packages below to the preamble.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,threeparttable,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Literature review, results and research questions:\\
+SISSO symbolic regression of single-diode-model parameters}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\input{literature_review}
+\input{lit_review_table}
+\input{research_questions}
+\section{Results tables}
+\input{results_tables}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

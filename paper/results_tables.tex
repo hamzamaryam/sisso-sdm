@@ -1,0 +1,173 @@
+% ===========================================================================
+% results_tables.tex  --  SISSO results for the five SDM parameters
+% (CEC module database).  Numbers are taken from runs/summary.csv,
+% runs/progress.log and runs/<target>/models/*.dat of the repository
+% hamzamaryam/sisso-sdm (full run: rung 2, dim 1-3, SIS 20, full operator
+% set, 3000 de-duplicated modules, 80/20 split, seed 0).
+% Requires: booktabs, threeparttable, tabularx, amsmath
+% ===========================================================================
+
+% ---------------------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Data set and SISSO settings used for all five targets.}
+\label{tab:setup}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Item & Value \\
+\midrule
+Source & CEC module database, revised file with ideality factor $n$ (\texttt{CEC\_Modules\_with\_\allowbreak ideality\_factor\_\allowbreak revised.csv}) \\
+Rows after validity filters & 21\,504 \\
+Unique datasheet rows (de-duplicated) & 11\,376 (47.1\,\% of rows were duplicates) \\
+Modules used / split & 3000 sampled; 2400 train, 600 test (random, seed 0) \\
+Test set by technology & 312 mono-c-Si, 265 multi-c-Si, 23 thin film \\
+Primary features (26) & 12 datasheet ($P_{STC}$, $P_{PTC}$, $A_c$, $N_s$, $I_{sc}$, $V_{oc}$, $I_{mp}$, $V_{mp}$, $\alpha_{sc}$, $\beta_{oc}$, $T_{NOCT}$, $\gamma_r$);
+9 physics-derived ($I_{mp}/I_{sc}$, $1-I_{mp}/I_{sc}$, $\log_{10}(1-I_{mp}/I_{sc})$, $V_{mp}/(I_{sc}-I_{mp})$, $V_{oc}/I_{sc}$, $V_{mp}/V_{oc}$, FF, $V_{oc}/N_s$, $V_{mp}/N_s$);
+5 categorical indicators (technology one-hot, bifacial, BIPV) \\
+Targets & $I_L$, $\log_{10} I_o$, $n$, $R_s$, $\log_{10}(R_{sh} I_{sc}/V_{oc})$ \\
+Operators & $+$, $-$, $|{-}|$, $\times$, $\div$, $x^{-1}$, $x^2$, $x^3$, $\sqrt{x}$, $\sqrt[3]{x}$, $\ln$, $\exp$ \\
+Rung / SIS size / residuals & 2 / 20 / 10 \\
+Candidate features after rung 2 & $6.149$--$6.173\times10^{6}$ (per target) \\
+$\ell_0$ combinations tested & 20 (1D), 780 (2D), $3.42\times10^{4}$ (3D) \\
+Wall time per target & 149--153\,s (feature space $\approx$90\,s, SIS+$\ell_0$ $\approx$60\,s) \\
+\bottomrule
+\end{tabularx}
+\end{threeparttable}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\begin{table*}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Accuracy of the SISSO descriptors of dimension $D=1$--3 for each SDM
+parameter (2400 training / 600 test modules). Errors are in the units of the
+fitted quantity.}
+\label{tab:results}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Parameter & Fitted quantity (unit) & $D$ & RMSE$_\mathrm{train}$ & RMSE$_\mathrm{test}$ & MAE$_\mathrm{test}$ & $R^2_\mathrm{train}$ & $R^2_\mathrm{test}$ & $\Delta R^2$\tnote{a} & $R^2_\mathrm{test,orig}$\tnote{b} \\
+\midrule
+$I_L$     & $I_L$ (A)                 & 1 & 0.0470 & 0.0448 & 0.0313 & 0.9991 & 0.9993 & $-0.0002$ & 0.9993 \\
+          &                           & 2 & 0.0392 & 0.0321 & 0.0189 & 0.9993 & 0.9996 & $-0.0003$ & 0.9996 \\
+          &                           & 3 & 0.0346 & 0.0323 & 0.0203 & 0.9995 & 0.9996 & $-0.0001$ & 0.9996 \\
+\addlinespace
+$I_o$     & $\log_{10} I_o$ ($\log_{10}$\,A) & 1 & 0.2269 & 0.2386 & 0.1329 & 0.9071 & 0.9112 & $-0.0041$ & 0.9104 \\
+          &                           & 2 & 0.1679 & 0.1998 & 0.0988 & 0.9491 & 0.9374 & $+0.0117$ & 0.9371 \\
+          &                           & 3 & 0.1319 & 0.1686 & 0.0762 & 0.9686 & 0.9554 & $+0.0132$ & 0.9552 \\
+\addlinespace
+$n$       & $n$ (--)                  & 1 & 0.0311 & 0.0295 & 0.0216 & 0.9556 & 0.9477 & $+0.0079$ & 0.9437 \\
+          &                           & 2 & 0.0143 & 0.0181 & 0.0087 & 0.9906 & 0.9816 & $+0.0089$ & 0.9788 \\
+          &                           & 3 & 0.0087 & 0.0165 & 0.0049 & 0.9965 & 0.9836 & $+0.0129$ & 0.9824 \\
+\addlinespace
+$R_s$     & $R_s$ ($\Omega$)          & 1 & 0.1691 & 0.1896 & 0.0791 & 0.9855 & 0.9913 & $-0.0058$ & 0.9895 \\
+          &                           & 2 & 0.1062 & 0.1573 & 0.0544 & 0.9943 & 0.9934 & $+0.0009$ & 0.9927 \\
+          &                           & 3 & 0.0696 & 0.1220 & 0.0467 & 0.9975 & 0.9958 & $+0.0017$ & 0.9956 \\
+\addlinespace
+$R_{sh}$  & $\log_{10}(R_{sh} I_{sc}/V_{oc})$ (--) & 1 & 0.2944 & 0.3013 & 0.1950 & 0.6437 & 0.6202 & $+0.0235$ & 0.5715 \\
+          &                           & 2 & 0.2772 & 0.2836 & 0.1894 & 0.6841 & 0.6624 & $+0.0217$ & 0.6205 \\
+          &                           & 3 & 0.2682 & 0.2728 & 0.1719 & 0.7042 & 0.6881 & $+0.0161$ & 0.6488 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[a] $\Delta R^2 = R^2_\mathrm{train}-R^2_\mathrm{test}$ (generalisation gap).
+\item[b] Coefficient of determination of the back-transformed prediction:
+$I_L$, $n$, $R_s$ in their own units; $\log_{10} I_o$; and $\log_{10} R_{sh}$
+for the shunt resistance (the RMSE is unchanged by this back-transformation,
+but the variance of $\log_{10} R_{sh}$ is smaller than that of the
+normalised target, hence the lower $R^2$).
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+% ---------------------------------------------------------------------------
+\begin{table*}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Three-dimensional SISSO descriptors,
+$y = c_0 + a_1 d_1 + a_2 d_2 + a_3 d_3$, fitted on the training set.
+Shorthand: $r = I_{mp}/I_{sc}$, $\Lambda = \log_{10}(1-r)$,
+$v = V_{mp}/V_{oc}$, $R_{ch} = V_{oc}/I_{sc}$, $R_p = V_{mp}/(I_{sc}-I_{mp})$,
+$v_{oc} = V_{oc}/N_s$, $v_{mp} = V_{mp}/N_s$, FF = fill factor.}
+\label{tab:descriptors}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Target $y$ & Term & Descriptor component & Coefficient \\
+\midrule
+$I_L$ & $c_0$ & -- & $6.326\times10^{-1}$ \\
+      & $d_1$ & $\left|\sqrt[3]{\Lambda} - \ln v_{oc}\right|$ & $-1.796\times10^{-1}$ \\
+      & $d_2$ & $\left|\Lambda^{2} - (v_{oc} + v)\right|$ & $1.979\times10^{-1}$ \\
+      & $d_3$ & $(1 - r + I_{sc}) + \mathrm{FF}/\Lambda$ & $1.005$ \\
+\addlinespace
+$\log_{10} I_o$ & $c_0$ & -- & $-2.517\times10^{1}$ \\
+      & $d_1$ & $\left|\alpha_{sc} I_{mp} - \sqrt[3]{\alpha_{sc}}\right|$ & $8.300$ \\
+      & $d_2$ & $(\beta_{oc}/V_{mp}) / (\mathrm{FF}\,\Lambda)$ & $1.651\times10^{2}$ \\
+      & $d_3$ & $\alpha_{sc} I_{mp} + (v - \gamma_r)$ & $1.072\times10^{1}$ \\
+\addlinespace
+$n$   & $c_0$ & -- & $-9.073\times10^{-2}$ \\
+      & $d_1$ & $(\mathrm{FF} + \gamma_r) - \left|v_{oc} - v\right|$ & $-1.285\times10^{-1}$ \\
+      & $d_2$ & $(\beta_{oc} + \alpha_{sc})\,\alpha_{sc}/P_{STC}$ & $-2.243\times10^{4}$ \\
+      & $d_3$ & $(\mathrm{FF} - \gamma_r)\, v_{mp}/\mathrm{FF}$ & $1.332$ \\
+\addlinespace
+$R_s$ & $c_0$ & -- & $-1.230\times10^{-2}$ \\
+      & $d_1$ & $R_p\,\beta_{oc} - R_{ch}/\gamma_r$ & $4.536\times10^{-3}$ \\
+      & $d_2$ & $(R_{ch}/v)\ln v$ & $-1.996$ \\
+      & $d_3$ & $\left|(R_{ch} - (1-r)) - R_{ch}/v\right|$ & $-1.812$ \\
+\addlinespace
+$\log_{10}\!\left(\dfrac{R_{sh} I_{sc}}{V_{oc}}\right)$ & $c_0$ & -- & $3.731$ \\
+      & $d_1$ & $\left|(I_{mp} - I_{sc}) - v_{mp}\Lambda\right|$ & $7.349\times10^{-1}$ \\
+      & $d_2$ & $\left|(v + I_{mp}) - v_{mp}/(1-r)\right|$ & $-9.117\times10^{-2}$ \\
+      & $d_3$ & $(1-r)\, r^{2}\, \mathrm{FF}$ & $-4.216\times10^{1}$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Units as in the CEC database: currents in A, voltages in V,
+$\alpha_{sc}$ in A\,K$^{-1}$, $\beta_{oc}$ in V\,K$^{-1}$, $\gamma_r$ in \%\,K$^{-1}$,
+$P_{STC}$ in W. Units were not enforced during feature construction, so
+some components combine quantities of different dimension and should be
+read as empirical descriptors. No categorical (technology, bifacial, BIPV)
+indicator was selected for any target.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+
+% ---------------------------------------------------------------------------
+\begin{table*}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Error of the 3D descriptors on the 600 test modules in physical
+terms, and coefficient of determination within each technology class.}
+\label{tab:tech}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Overall test error} & \multicolumn{3}{c}{$R^2_\mathrm{test}$ within technology\tnote{a}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Parameter & Metric & Value & Max.\ abs.\ error & Mono-c-Si ($n{=}312$) & Multi-c-Si ($n{=}265$) & Thin film ($n{=}23$) \\
+\midrule
+$I_L$    & MAPE                          & 0.29\,\%  & 0.303\,A & 0.999 & 0.998 & 0.999 \\
+$n$      & MAPE                          & 0.51\,\%  & 0.341    & 0.996 & 0.992 & 0.970 \\
+$R_s$    & MAPE                          & 12.8\,\%  & 2.23\,$\Omega$ & 0.678 & 0.893 & 0.989 \\
+$I_o$    & median / P90 factor error\tnote{b} & 1.10 / 1.40 & 2.70 decades & 0.974 & 0.974 & 0.671 \\
+         & within factor 2               & 95.8\,\% &  &  &  &  \\
+$R_{sh}$ & median / P90 factor error\tnote{b} & 1.24 / 2.54 & 1.77 decades & 0.618 & 0.659 & 0.461 \\
+         & within factor 2               & 82.7\,\% &  &  &  &  \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item[a] $R^2 = 1-\mathrm{SSE}/\mathrm{SST}$ computed within each class, in
+the fitted space of Table~\ref{tab:results} ($\log_{10}$ for $I_o$ and the
+normalised $R_{sh}$). A low within-class $R^2$ despite a high overall $R^2$
+means the descriptor mainly separates the classes rather than ranking
+modules within one class.
+\item[b] Factor error $=10^{|\hat{y}-y|}$ for the $\log_{10}$-fitted targets.
+For $R_{sh}$ the factor is identical for $R_{sh}$ itself, because the
+normalisation $I_{sc}/V_{oc}$ is known exactly.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
