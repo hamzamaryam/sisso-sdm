@@ -1,0 +1,255 @@
+% ===========================================================================
+% introduction.tex  --  Introduction, including the research questions
+% (RQ1--RQ5) derived from the literature review (gaps G1--G5,
+% Section~\ref{sec:lit-gaps}) and answered by the results
+% (Section~\ref{sec:results}).
+% Supersedes research_questions.tex: the RQ list and the RQ table
+% (tab:rq) now live here.
+% Requires: amsmath, booktabs, tabularx, threeparttable, natbib
+% ===========================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+Energy-yield prediction, system design, maximum-power-point tracking and
+fault diagnosis of photovoltaic (PV) plants all rest on an electrical model
+of the module. The five-parameter single-diode model (SDM) is the de facto
+standard. It describes the current--voltage ($I$--$V$) characteristic
+through the light-generated current $I_L$, the diode saturation current
+$I_o$, the ideality factor $n$, and the series and shunt resistances $R_s$
+and $R_{sh}$ (Eq.~\eqref{eq:sdm}). It is accurate enough for most
+engineering purposes and simple enough to be embedded in performance
+software \citep{DeSoto2006improvement,Chin2015cell,Humada2016cell}. Its
+parameters, however, cannot be read from a datasheet. A manufacturer
+reports only the short-circuit, maximum-power and open-circuit points at
+standard test conditions (STC), together with a few temperature
+coefficients. Recovering the five parameters from these ratings means
+solving a transcendental, implicit and under-determined system of
+equations for every module \citep{Laudani2014identification,Toledo2021depth}.
+
+This problem has attracted a large and still growing literature. A Scopus
+search on SDM parameter identification returns 963 records, about a third
+of them published since 2024 (Section~\ref{sec:lit-scope}). The
+approaches fall into four broad families. Analytical and explicit methods
+close the system with simplifying assumptions
+\citep{Sera2007panel,Batzelis2016method,PedrozaDiaz2025review}.
+Deterministic numerical schemes require a measured $I$--$V$ curve
+\citep{JavierToledo2018step,Calasan2020root}. Metaheuristic optimisation,
+by far the most common family, searches for a parameter set module by
+module \citep{Ishaque2011improved,Biswas2019parameter,LoBrano2026open}.
+More recently, machine-learning surrogates map datasheet values to
+parameters with neural networks
+\citep{Abdellatif2022parameters,Batiyah2025deep}. In practice, large-scale
+simulation tools sidestep the problem by relying on precomputed parameter
+libraries. The most widely used is the California Energy Commission (CEC)
+module database, whose parameters are obtained with a nonlinear
+coefficient calculator for each of more than 20\,000 commercial modules
+\citep{Dobos2012improved,Deville2025parameter}.
+
+Despite this effort, the literature review in
+Section~\ref{sec:litreview} identifies a clear gap. No existing approach
+provides \emph{explicit}, \emph{transferable} and \emph{physically
+interpretable} relations between datasheet quantities and the SDM
+parameters that have been learned from, and validated against, a large
+independent set of reference fits. Per-module optimisers return numbers,
+not relations. Neural surrogates return relations that cannot be
+inspected. The only closed-form models learned from data, obtained with
+Eureqa symbolic regression \citep{AlSubhi2020parameters,AlSubhi2024efficient},
+were trained on simulated crystalline-silicon modules. In addition, it is
+well established that the SDM parameters are coupled and only partly
+identifiable from the cardinal points
+\citep{Zaharatos2015estimability,Sabadus2023extraction,Wang2024depth}.
+How much of each parameter can actually be predicted from a datasheet
+across thousands of commercial modules has not been quantified. Finally,
+reported accuracies are rarely broken down by technology, and none of the
+reviewed studies controls for the many duplicated entries that commercial
+databases contain. Such duplicates can leak training modules into the test
+set and inflate the reported accuracy.
+
+Sure-independence screening and sparsifying operator (SISSO) regression
+\citep{Ouyang2018sisso,Purcell2022sissopp} is well suited to this gap.
+SISSO constructs millions of candidate analytical expressions from
+physically meaningful primary features. It then selects, through
+correlation screening and an exhaustive $\ell_0$-regularised search, the
+best linear model with a prescribed number of terms. The result is an
+explicit equation whose complexity is chosen by the user, and whose
+ingredients can be checked against device physics. SISSO has been
+developed and used in materials informatics but, to our knowledge, it has
+not been applied to PV equivalent-circuit parameters.
+
+In this work we apply SISSO to the CEC module database. After removing
+duplicated datasheets, 11\,376 unique modules remain, covering mono-c-Si,
+multi-c-Si and thin-film technologies. From 26 datasheet-only primary
+features we derive one- to three-term descriptors for each of the five
+SDM parameters. Each descriptor is evaluated on modules not seen during
+training. The study is organised around five research questions (RQs).
+Each follows from one of the gaps G1--G5 identified in the literature
+review (Section~\ref{sec:lit-gaps}).
+
+\subsection{Research questions and their justification}
+\label{sec:rq}
+
+\begin{description}
+  \item[RQ1 (G1).] \textbf{Explicit, transferable models.} \emph{Can sparse
+    symbolic regression, using only datasheet quantities, recover
+    closed-form expressions with at most three terms that reproduce the CEC
+    reference SDM parameters of unseen commercial modules without a
+    per-module iterative solution or optimisation?}
+    \\ \textit{Justification.} The dominant metaheuristic and numerical
+    methods must be re-run for every module, which is costly for large
+    portfolios. Lo~Brano \citep{LoBrano2026open}, for example, reports a
+    median of 6\,s per module, and these methods yield no reusable
+    relation. Neural surrogates are fast but opaque, and they have been
+    trained mainly on simulated or optimiser-generated targets
+    \citep{Abdellatif2022parameters,Batiyah2025deep}. Laudani~et~al.\
+    \citep{Laudani2015hybrid} even found the direct prediction of all five
+    parameters from datasheets ``a very difficult task''. Whether compact
+    explicit equations can do this, trained against an independent
+    database, is therefore an open question.
+
+  \item[RQ2 (G2).] \textbf{Identifiability hierarchy.} \emph{To what extent
+    is each of the five SDM parameters determined by datasheet information
+    alone, and is the resulting ranking consistent with the
+    parameter-coupling and weak-$R_{sh}$-identifiability arguments in the
+    literature?}
+    \\ \textit{Justification.} The non-uniqueness of SDM solutions and the
+    compensation between $I_o$ and $n$ are well documented for single
+    devices \citep{Rhouma2017simple,Sabadus2023extraction}. The feasible
+    domains of the parameters have been mapped for the CEC database
+    \citep{Toledo2021depth,CardenasBravo2024parameters}. However, it is not
+    known how much of the \emph{actual} module-to-module variation of each
+    parameter is explained by the datasheet. This determines which
+    parameters can be safely estimated from catalogue data and which need
+    additional measurements.
+
+  \item[RQ3 (G3).] \textbf{Accuracy versus complexity.} \emph{How does
+    prediction accuracy change as the descriptor dimension increases from
+    one to three terms, and do the compact descriptors generalise from
+    training to test modules without overfitting?}
+    \\ \textit{Justification.} Explicit $I$--$V$ models trade accuracy
+    against physical meaning \citep{PedrozaDiaz2025review}, but no study
+    has shown how the error of a closed-form parameter model falls when
+    its complexity is increased in a controlled way. Practitioners need
+    this information to choose the simplest model that is accurate enough.
+
+  \item[RQ4 (G4).] \textbf{Physical content.} \emph{Which datasheet and
+    physics-derived quantities are selected for each parameter, and are
+    the selected descriptors consistent with known physical relations of
+    the SDM?}
+    \\ \textit{Justification.} Black-box surrogates cannot reveal which
+    inputs govern each parameter. Physically motivated links, such as the
+    dependence of $n$ on the temperature coefficient of $V_{oc}$
+    \citep{Batzelis2016method}, have been derived analytically but never
+    tested on large data. An interpretable model can both confirm such
+    links and expose spurious ones.
+
+  \item[RQ5 (G5).] \textbf{Generalisation across technologies.} \emph{When
+    duplicated datasheet rows are removed before splitting, do the
+    database-wide descriptors remain accurate within each technology
+    class, or does the overall accuracy hide class-dependent errors?}
+    \\ \textit{Justification.} Most methods are benchmarked on a few
+    devices; the RTC France cell alone appears in 79 of the 963 reviewed
+    records. None reports duplicate-aware evaluation or within-technology
+    errors. Both are needed to judge whether a model can be trusted for a
+    module type other than those that dominate the training data.
+\end{description}
+
+\subsection{How the research questions are answered}
+\label{sec:intro-answers}
+
+Table~\ref{tab:rq} summarises the answers obtained in
+Section~\ref{sec:results}. They establish the need for, and the
+contribution of, this research on four points.
+
+First, the answer to RQ1 is positive for four of the five parameters.
+Three-term equations reach test $R^2$ values of 0.9996 ($I_L$), 0.9956
+($R_s$), 0.9824 ($n$) and 0.955 ($\log_{10}I_o$), and they are evaluated
+with a few arithmetic operations. A large part of the effort currently
+spent on per-module optimisation can therefore be replaced by explicit,
+reusable relations.
+
+Second, the answers to RQ2 and RQ3 show that the remaining difficulty lies
+in the \emph{information} available, not in the method. $R_{sh}$ reaches
+only $R^2\approx0.65$, gains little from additional terms, and its
+predictions are compressed towards the mean. The datasheet does not
+contain enough information to determine $R_{sh}$, which turns a widely
+reported qualitative observation into a quantitative bound at database
+scale.
+
+Third, the answer to RQ4 shows that the data-driven descriptors recover
+known physics. $I_L$ follows $I_{sc}$ with resistive corrections, $R_s$
+scales with the characteristic resistance $V_{oc}/I_{sc}$, and $n$ and
+$I_o$ depend on the temperature coefficients. The errors of $n$ and $I_o$
+are correlated in the direction that preserves $V_{oc}$, which links the
+results to the compensation documented in the identifiability literature.
+
+Fourth, the answer to RQ5 reveals a methodological pitfall that affects
+the whole field. An overall $R^2$ of 0.996 for $R_s$ coexists with a
+within-class $R^2$ of only 0.68 for mono-c-Si, and thin-film modules are
+predicted markedly worse for $I_o$ and $R_{sh}$. Moreover,
+47\,\% of the database rows are duplicated datasheets, which a random
+split would leak into the test set. These results show
+that surrogate models for SDM parameters must be evaluated with
+duplicate-free splits and within-class metrics. They also motivate
+technology-specific descriptors as the next step.
+
+\begin{table*}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Research questions, the gap in the literature that each
+addresses, the evidence used, and the answer obtained in this study.}
+\label{tab:rq}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+RQ & Gap & Evidence & Answer supported by the results \\
+\midrule
+RQ1 & G1: no transferable explicit relations from a large reference database &
+Tables~\ref{tab:results}, \ref{tab:descriptors}, \ref{tab:tech} &
+Yes for four of five parameters. Three-term descriptors reach test $R^2$ of
+0.9996 ($I_L$), 0.9956 ($R_s$), 0.9824 ($n$) and 0.955 ($\log_{10} I_o$) on
+600 unseen modules. Test MAPE is 0.29\,\% for $I_L$ and 0.51\,\% for $n$,
+and 95.8\,\% of $I_o$ predictions fall within a factor of 2. \\
+RQ2 & G2: no quantified identifiability hierarchy &
+Tables~\ref{tab:results}, \ref{tab:tech}, \ref{tab:diagnostics} &
+Order $I_L > R_s > n > I_o \gg R_{sh}$. $R_{sh}$ is only partly
+determined: $R^2=0.65$ for $\log_{10}R_{sh}$, with 17\,\% of modules off by
+more than a factor of 2 and predictions compressed towards the mean. This
+is consistent with $R_{sh}$ being weakly constrained by the cardinal
+points. \\
+RQ3 & G3: accuracy--complexity trade-off not made explicit &
+Table~\ref{tab:results} &
+Moving from 1 to 3 terms cuts the test RMSE by 28--44\,\% for $I_L$,
+$I_o$, $n$ and $R_s$, but by only 10\,\% for $R_{sh}$. $I_L$ saturates at
+2 terms. The train--test gap is below 0.014 (below 0.024 for $R_{sh}$),
+so there is no overfitting. \\
+RQ4 & G4: physical content of data-driven models not examined &
+Tables~\ref{tab:descriptors}, \ref{tab:diagnostics} &
+All 15 descriptors use physics-derived features. $I_L \approx I_{sc}$ plus
+resistive corrections, halving the error of $I_L=I_{sc}$. $R_s$ scales with
+$V_{oc}/I_{sc}$ (1D $R^2=0.99$). $n$ and $I_o$ depend on the temperature
+coefficients, and their errors are correlated ($\rho=0.69$) in the
+$V_{oc}$-preserving direction. $R_{sh}$ depends on the $I_{mp}/I_{sc}$
+family. \\
+RQ5 & G5: generalisation across technologies; evaluation hygiene &
+Tables~\ref{tab:setup}, \ref{tab:tech}, \ref{tab:diagnostics} &
+Partly. 47.1\,\% of rows were duplicates and were removed before splitting.
+Within-class $R^2\geq0.97$ for $I_L$ and $n$. For $R_s$, $R^2$ is 0.68
+within mono-c-Si against 0.996 overall. For thin film, $R^2$ is 0.67
+($I_o$) and 0.46 ($R_{sh}$). Technology-specific descriptors are
+needed. \\
+\bottomrule
+\end{tabularx}
+\end{threeparttable}
+\end{table*}
+
+\subsection{Organisation of the paper}
+\label{sec:intro-organisation}
+
+Section~\ref{sec:litreview} reviews the literature and derives the
+research gaps G1--G5. Section~\ref{sec:methods} describes the data,
+the de-duplication procedure, the primary features, the SISSO settings and
+the validation protocol. Section~\ref{sec:results} presents and discusses
+the results along the five research questions, compares them with
+previous approaches, and discusses limitations and future work.
