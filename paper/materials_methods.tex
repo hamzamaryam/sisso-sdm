@@ -1,0 +1,287 @@
+% ===========================================================================
+% materials_methods.tex  --  Materials and methods.
+% Describes run_sisso_sdm_v2.py (repository hamzamaryam/sisso-sdm) and the
+% settings of the full run reported in results_tables.tex.
+% Requires: amsmath, booktabs, tabularx, threeparttable, natbib
+% ===========================================================================
+
+\section{Materials and methods}
+\label{sec:methods}
+
+The workflow has four stages: (i)~preparation of a duplicate-free set of
+commercial modules with reference single-diode parameters; (ii)~construction
+of datasheet-only primary features; (iii)~SISSO regression of each parameter
+on an exhaustively generated feature space; and (iv)~hold-out evaluation.
+All stages are implemented in one Python script,
+\texttt{run\_sisso\_sdm\_v2.py}, which is openly available together with
+the data and the full results (Section~\ref{sec:methods-repro}).
+
+% ---------------------------------------------------------------------------
+\subsection{Data source}
+\label{sec:methods-data}
+
+The data are taken from the California Energy Commission (CEC) module
+database as distributed with the System Advisor Model. It contains 21\,535
+commercial modules: 11\,221 multi-c-Si, 9725 mono-c-Si, 561 thin film,
+20 CdTe and 8 CIGS. For each module the database lists the datasheet
+ratings at standard test conditions (STC) and a set of six reference
+parameters obtained with the CEC coefficient calculator
+\citep{Dobos2012improved,DeSoto2006improvement}:
+$I_{L,\mathrm{ref}}$, $I_{o,\mathrm{ref}}$, $R_s$, $R_{sh,\mathrm{ref}}$,
+the modified ideality factor $a_\mathrm{ref}$ and the temperature-coefficient
+adjustment \emph{Adjust}. The CEC model writes the diode term of
+Eq.~\eqref{eq:sdm} with $a = n N_s k_B T/q$. The ideality factor used here
+is therefore
+\begin{equation}
+  n = \frac{q\, a_\mathrm{ref}}{N_s\, k_B\, T_\mathrm{ref}},
+  \qquad T_\mathrm{ref} = 298.15~\mathrm{K},
+  \label{eq:n}
+\end{equation}
+and it is supplied as an additional column of the input file
+(\texttt{CEC\_Modules\_with\_ideality\_factor\_revised.csv}). We verified
+that Eq.~\eqref{eq:n} reproduces this column exactly for all modules. The
+file stores one module per column and is transposed on reading.
+
+The five regression targets are the SDM parameters $I_L$, $I_o$, $n$, $R_s$
+and $R_{sh}$ at reference conditions. They are treated as the ground truth
+to be learned: the aim is to reproduce, from datasheet quantities alone,
+the parameters that the CEC procedure obtains by solving a nonlinear system
+for each module.
+
+% ---------------------------------------------------------------------------
+\subsection{Data cleaning and de-duplication}
+\label{sec:methods-cleaning}
+
+All numerical fields were converted to floating point. Modules with a
+missing or non-finite value in any datasheet feature, categorical field or
+target were removed. Physically valid entries were then enforced:
+$I_L, I_o, n, R_s, R_{sh}, I_{sc}, V_{oc}, I_{mp}, V_{mp}, N_s, A_c > 0$ and
+$I_{mp} < I_{sc}$. The last condition is required for the logarithmic
+feature $\log_{10}(1-I_{mp}/I_{sc})$. These filters left 21\,504 modules. No
+further outlier removal was applied, so the ideality factor, for example,
+covers its full database range ($0.16 \le n \le 3.68$, median 1.02).
+
+Commercial databases contain many entries with identical datasheet values,
+for example re-branded products or repeated listings, and these carry
+identical fitted parameters. Under a random train/test split such copies
+end up on both sides of the split and inflate the test accuracy. Modules
+were therefore de-duplicated before any sampling. Two modules were
+considered identical when all 12 datasheet features and all encoded
+categorical fields (Section~\ref{sec:methods-features}) agreed after
+rounding to six decimal places, and only the first occurrence was kept.
+This removed 10\,128 rows (47.1\,\%) and left 11\,376 unique modules
+(5630 mono-c-Si, 5273 multi-c-Si and 473 thin film; 129 bifacial and 138
+building-integrated).
+
+% ---------------------------------------------------------------------------
+\subsection{Primary features}
+\label{sec:methods-features}
+
+The primary feature space $\Phi_0$ contains only quantities that are known
+\emph{before} an SDM fit exists (Table~\ref{tab:features}). It comprises 12
+datasheet ratings, nine physics-derived features computed from them, and
+five binary indicators for the categorical fields. The physics-derived
+features encode the quantities that govern the shape of the $I$--$V$
+curve. The fill factor and the ratios $I_{mp}/I_{sc}$ and $V_{mp}/V_{oc}$
+locate the maximum power point relative to the intercepts. The quantity
+$1-I_{mp}/I_{sc}$ and its logarithm measure the current lost between short
+circuit and the maximum power point, which is controlled mainly by the
+diode and shunt branches. $V_{mp}/(I_{sc}-I_{mp})$ is a secant estimate of
+the shunt-dominated slope. $V_{oc}/I_{sc}$ is the characteristic resistance
+of the module. Per-cell voltages remove the trivial dependence on the
+number of cells in series.
+
+The technology label was one-hot encoded into mono-c-Si, multi-c-Si and
+thin film. CdTe and CIGS were merged into the thin-film class because
+they are too rare (28 modules) to support their own indicator. The
+bifacial and BIPV flags were mapped to 0/1. During feature construction
+the indicators act as class-specific switches when multiplied with
+numerical features. Candidates that are undefined for a zero-valued
+indicator (logarithm, inverse, division) are rejected automatically.
+
+To avoid circular models, none of the CEC fit outputs ($a_\mathrm{ref}$,
+\emph{Adjust} or the other SDM parameters) is offered as a feature for any
+target.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Primary features $\Phi_0$ offered to SISSO (26 in total).}
+\label{tab:features}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Symbol & Definition & Unit \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Datasheet ratings (12)}}\\
+$P_{STC}$ & Nameplate power at STC & W \\
+$P_{PTC}$ & Power at PVUSA test conditions & W \\
+$A_c$ & Module area & m$^2$ \\
+$N_s$ & Cells in series & -- \\
+$I_{sc}$, $V_{oc}$ & Short-circuit current, open-circuit voltage & A, V \\
+$I_{mp}$, $V_{mp}$ & Current and voltage at maximum power & A, V \\
+$\alpha_{sc}$ & Temperature coefficient of $I_{sc}$ & A\,K$^{-1}$ \\
+$\beta_{oc}$ & Temperature coefficient of $V_{oc}$ & V\,K$^{-1}$ \\
+$\gamma_r$ & Temperature coefficient of $P_{mp}$ & \%\,K$^{-1}$ \\
+$T_{NOCT}$ & Nominal operating cell temperature & $^\circ$C \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Physics-derived (9)}}\\
+$r$ & $I_{mp}/I_{sc}$ & -- \\
+$1-r$ & $1-I_{mp}/I_{sc}$ & -- \\
+$\Lambda$ & $\log_{10}(1-I_{mp}/I_{sc})$ & -- \\
+$R_p$ & $V_{mp}/(I_{sc}-I_{mp})$ (shunt-slope proxy) & $\Omega$ \\
+$R_{ch}$ & $V_{oc}/I_{sc}$ (characteristic resistance) & $\Omega$ \\
+$v$ & $V_{mp}/V_{oc}$ & -- \\
+FF & $I_{mp}V_{mp}/(I_{sc}V_{oc})$ & -- \\
+$v_{oc}$, $v_{mp}$ & $V_{oc}/N_s$, $V_{mp}/N_s$ & V \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Categorical indicators (5)}}\\
+& Mono-c-Si, multi-c-Si, thin film (one-hot) & 0/1 \\
+& Bifacial; building-integrated (BIPV) & 0/1 \\
+\bottomrule
+\end{tabularx}
+\end{threeparttable}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Target variables}
+\label{sec:methods-targets}
+
+$I_L$, $n$ and $R_s$ were fitted on their natural scale. $I_o$ spans more
+than seven orders of magnitude ($10^{-15}$--$10^{-8}$\,A) and was fitted
+as $\log_{10} I_o$. $R_{sh}$ is heavy-tailed (2.5\,$\Omega$ to
+$8\times10^{4}$\,$\Omega$). It was fitted in log space and, in addition,
+made dimensionless with the characteristic resistance:
+\begin{equation}
+  y_{R_{sh}} = \log_{10}\!\left(\frac{R_{sh}\, I_{sc}}{V_{oc}}\right)
+             = \log_{10} R_{sh} - \log_{10}\!\left(\frac{V_{oc}}{I_{sc}}\right).
+  \label{eq:rshnorm}
+\end{equation}
+This removes the trivial scaling of $R_{sh}$ with module size and string
+length. Because the offset $\log_{10}(V_{oc}/I_{sc})$ is known exactly from
+the datasheet, predictions are mapped back to $\log_{10} R_{sh}$ without
+loss. Metrics are reported on both scales.
+
+% ---------------------------------------------------------------------------
+\subsection{SISSO regression}
+\label{sec:methods-sisso}
+
+\paragraph{Feature-space construction.}
+SISSO \citep{Ouyang2018sisso} first builds a large space of candidate
+analytical features by applying a set of operators $\hat{H}$ recursively
+to the primary features:
+\begin{equation}
+  \Phi_{k} = \Phi_{k-1} \cup \bigl\{ \hat{h}(\phi_i, \phi_j) :
+             \hat{h}\in\hat{H},\ \phi_i,\phi_j \in \Phi_{k-1} \bigr\},
+  \label{eq:rung}
+\end{equation}
+for $k = 1,\dots,K$ (unary operators act on a single $\phi_i$),
+and $K$ is the maximum \emph{rung}. We used
+$\hat{H} = \{+, -, |{-}|, \times, \div, x^{-1}, x^2, x^3, \sqrt{x},
+\sqrt[3]{x}, \ln, \exp\}$ and $K=2$. Candidates that are non-finite on the
+training data, or numerically identical to an existing feature, are
+discarded during construction. With 26 primary features this gave
+$6.15$--$6.17\times10^{6}$ candidates per target (Table~\ref{tab:setup}).
+Units were not imposed as a constraint, so a candidate may combine
+quantities of different physical dimension.
+
+\paragraph{Sure-independence screening and sparsifying operator.}
+The descriptor is identified iteratively. In the first iteration, sure-independence screening
+(SIS) ranks all candidates by their absolute correlation with the target
+on the training set and retains the $S$ best ($S=20$). An $\ell_0$-regularised
+least-squares search (sparsifying operator, SO) then finds the best
+one-dimensional model among them. For dimension $D>1$, SIS is repeated on
+the residuals of the best models of dimension $D-1$. The 10 best residuals
+are carried forward. This adds $S$ new features, and the SO step searches
+exhaustively over all $D$-tuples of the $D\,S$ selected features:
+\begin{gather}
+  \hat{y} = c_0 + \sum_{i=1}^{D} a_i\, d_i, \label{eq:l0}\\
+  \{d_i\} = \operatorname*{arg\,min}_{\{d_i\}\subset \mathcal{S}_D}
+  \, \min_{c_0, a_i} \sum_{m\in\mathrm{train}} \left(y_m - \hat{y}_m\right)^2,
+  \nonumber
+\end{gather}
+where $\mathcal{S}_D$ is the set of SIS-selected features. This requires $\binom{D S}{D}$ least-squares fits: 20, 780 and
+$3.42\times10^{4}$ for $D=1,2,3$. Models with $D=1$, 2 and 3 were obtained
+for every target, and only the best model of each dimension was stored.
+No limit on the cross-correlation between selected features was imposed.
+
+\paragraph{Implementation.}
+SISSO was run through the Python interface of SISSO++
+\citep{Purcell2022sissopp} (\texttt{sissopp}): \texttt{create\_inputs}
+followed by \texttt{get\_fs\_solver} and \texttt{fit}. The settings
+correspond to the SISSO keywords \texttt{max\_rung}~$=2$,
+\texttt{n\_dim}~$=3$, \texttt{n\_sis\_select}~$=20$,
+\texttt{n\_residual}~$=10$, \texttt{n\_models\_store}~$=1$,
+\texttt{cross\_cor\_max}~$=1$ and \texttt{calc\_type}~$=$~regression. The
+test modules are passed to SISSO++ as left-out indices, so they are excluded
+from feature screening, descriptor selection and coefficient fitting. The
+same settings were used for all five targets, and each target was fitted
+independently as a single-task problem.
+
+% ---------------------------------------------------------------------------
+\subsection{Sampling, validation and metrics}
+\label{sec:methods-validation}
+
+The cost of feature construction scales with the number of samples. A
+random subset of 3000 of the 11\,376 unique modules was therefore drawn
+without replacement (NumPy \texttt{default\_rng}, seed 0). Of these, 20\,\%
+(600 modules) were held out at random as the test set and the remaining
+2400 were used for training. The random generator is re-initialised with
+the same seed for every target, so all five targets use the same 3000
+modules and the same train/test partition. The test set contains 312
+mono-c-Si, 265 multi-c-Si and 23 thin-film modules. Because de-duplication
+precedes sampling, no test module has a datasheet identical to a training
+module.
+
+For each target and dimension we report, on the training and test sets,
+the root-mean-square error (RMSE), the mean absolute error (MAE) and the
+coefficient of determination returned by SISSO++, which equals the squared
+Pearson correlation between prediction and target, $R^2 = \rho^2(y,\hat{y})$.
+We also report the coefficient of determination after back-transforming
+the predictions to the conventional scale ($I_L$, $n$, $R_s$ in their own
+units; $\log_{10} I_o$; $\log_{10} R_{sh}$):
+\begin{equation}
+  R^2_\mathrm{orig} = 1 - \frac{\sum_m (y_m-\hat{y}_m)^2}{\sum_m (y_m-\bar{y})^2}.
+  \label{eq:r2}
+\end{equation}
+The generalisation gap is $\Delta R^2 = R^2_\mathrm{train} - R^2_\mathrm{test}$.
+Post-hoc analyses use the per-module predictions written by SISSO++ for the
+test set. Errors in physical terms are given as the mean absolute percentage
+error (MAPE) for $I_L$, $n$ and $R_s$, and as the multiplicative factor
+error $10^{|\hat{y}-y|}$ for the two log-fitted targets. Equation~\eqref{eq:r2}
+is also evaluated separately within each technology class, to separate
+accuracy within a class from the variance between classes.
+
+% ---------------------------------------------------------------------------
+\subsection{Additional options not used in the reported results}
+\label{sec:methods-options}
+
+The script also implements extensions that were \emph{not} used for the
+results reported here. They are listed for completeness because they define
+the follow-up experiments:
+multi-task SISSO with one descriptor and separate coefficients per group,
+the groups being technology classes or quantiles of $I_{mp}/I_{sc}$;
+on-the-fly generation of the last rung and a reduced operator set without
+$\exp$, $x^3$ and $|{-}|$, to make rung~3 tractable; a cross-correlation
+limit for SIS; a gradient-boosting correction of the SISSO residuals
+(scikit-learn \texttt{HistGradientBoostingRegressor}, 400 iterations,
+learning rate 0.05); and switches that disable de-duplication,
+physics-derived features or the $R_{sh}$ normalisation, to quantify their
+effect.
+
+% ---------------------------------------------------------------------------
+\subsection{Computational details and reproducibility}
+\label{sec:methods-repro}
+
+Calculations were performed with Python~3.14, SISSO++~1.2.6 (conda-forge
+build of \texttt{sissopp}), NumPy~2.5 and pandas~3.1 on a Linux machine
+with 4 CPU cores and 16\,GB of RAM. Building the feature space took about
+90\,s and the SIS and $\ell_0$ search about 60\,s per target. The complete
+five-target run finished in 12\,min\,36\,s with a peak resident memory of 2.4\,GB.
+A watchdog process logged CPU, memory and progress every 30\,s,
+for monitoring only; it does not affect the results. The input data, the
+script, the per-target SISSO++ model files (descriptors, coefficients and
+per-module train/test predictions) and the summary of all metrics are
+available at \url{https://github.com/hamzamaryam/sisso-sdm}. The reported
+results correspond to the default command
+\texttt{python run\_sisso\_sdm\_v2.py --outdir runs}.
