@@ -1,0 +1,87 @@
+% ===========================================================================
+% conclusion.tex  --  Conclusions.
+% Answers RQ1--RQ5 (Section~\ref{sec:rq}) with the results of
+% Section~\ref{sec:results}; numbers as in results_tables.tex and
+% results_discussion.tex.
+% ===========================================================================
+
+\section{Conclusions}
+\label{sec:conclusion}
+
+This study applied SISSO symbolic regression to the CEC module database.
+The aim was to derive explicit relations between datasheet quantities and
+the five reference parameters of the single-diode model. From 21\,504
+valid entries, 11\,376 unique modules remained after de-duplication. Using
+26 datasheet-only primary features, about $6\times10^{6}$ candidate
+expressions per parameter and an exhaustive $\ell_0$ search, one- to
+three-term descriptors were identified and tested on 600 modules not used
+in training. The research questions posed in Section~\ref{sec:rq} are
+answered as follows.
+
+\begin{enumerate}
+  \item \textbf{Explicit, transferable models (RQ1).} Three-term
+    closed-form expressions reproduce the CEC reference values of unseen
+    modules with test $R^2$ of 0.9996 for $I_L$, 0.9956 for $R_s$, 0.9824
+    for $n$ and 0.955 for $\log_{10} I_o$. Test MAPE is 0.29\,\% for $I_L$
+    and 0.51\,\% for $n$, and 95.8\,\% of $I_o$ predictions fall within a
+    factor of two. For these four parameters, a per-module nonlinear
+    solution or stochastic search can be replaced by equations that are
+    evaluated with a few arithmetic operations and can be implemented in
+    any simulation tool.
+
+  \item \textbf{Identifiability hierarchy (RQ2).} The datasheet determines
+    the parameters in the order $I_L > R_s > n > I_o \gg R_{sh}$. The shunt
+    resistance is only partly determined, with $R^2 = 0.65$ for
+    $\log_{10} R_{sh}$: 17\,\% of modules are mispredicted by more than a
+    factor of two, and the predictions are compressed towards the mean.
+    This quantifies, across more than ten thousand commercial modules, the
+    weak identifiability of $R_{sh}$ from the cardinal points that previous
+    work had established for single devices.
+
+  \item \textbf{Accuracy versus complexity (RQ3).} Going from one to three
+    terms lowers the test RMSE by 28--44\,\% for $I_L$, $I_o$, $n$ and
+    $R_s$, but by only 10\,\% for $R_{sh}$. $I_L$ is already saturated with
+    two terms. Train--test gaps remain below 0.014 in $R^2$ (0.024 for
+    $R_{sh}$), so the compact descriptors generalise without overfitting.
+    Additional complexity cannot compensate for missing information.
+
+  \item \textbf{Physical content (RQ4).} All descriptors are built from
+    physics-derived features, and none uses a technology indicator. $I_L$
+    follows $I_{sc}$ with small resistive corrections and halves the error
+    of the approximation $I_L = I_{sc}$. $R_s$ scales with the
+    characteristic resistance $V_{oc}/I_{sc}$. $n$ and $I_o$ depend on the
+    temperature coefficients, consistent with analytical datasheet
+    methods. $R_{sh}$ depends on the current lost between short circuit
+    and the maximum power point. The errors of $n$ and $I_o$ are correlated
+    ($\rho = 0.69$) in the direction that preserves $V_{oc}$, reproducing
+    the known compensation between the two parameters.
+
+  \item \textbf{Generalisation across technologies (RQ5).} Of the database
+    rows, 47.1\,\% are duplicated datasheets and must be removed to obtain
+    a leakage-free evaluation. Within-class accuracy remains high for $I_L$
+    and $n$ ($R^2 \geq 0.97$ in every class). For $R_s$, however, the
+    overall $R^2$ of 0.996 falls to 0.68 within mono-c-Si, and thin-film
+    modules are predicted markedly worse for $I_o$ and $R_{sh}$ ($R^2$ of
+    0.67 and 0.46). Overall scores can therefore overstate the accuracy of
+    surrogate models for SDM parameters.
+\end{enumerate}
+
+Two practical recommendations follow. First, datasheet-based estimates of
+$I_L$, $n$, $R_s$ and $I_o$ can be obtained from the reported equations
+directly, whereas $R_{sh}$ estimated from STC data alone should be treated
+as uncertain within roughly a factor of two. Second, future surrogate
+models for SDM parameters, symbolic or black-box, should be evaluated with
+duplicate-free splits and within-technology metrics.
+
+The work has limitations that define the next steps. The descriptors
+reproduce one reference procedure, the CEC calculator, rather than
+measured $I$--$V$ curves. They were obtained from a single 3000-module
+sample and one random split, and without enforcing physical units. Their
+accuracy at the level of the reconstructed $I$--$V$ curve and of $P_{mp}$
+has not yet been evaluated. Future work will (i)~validate the descriptors
+on the remaining unique modules and on measured curves; (ii)~compare them
+with black-box surrogates trained on the same split; (iii)~learn
+technology-specific descriptors with multi-task SISSO and explore rung-3,
+unit-consistent feature spaces; and (iv)~improve $R_{sh}$ by adding
+information beyond STC, such as low-irradiance ratings, rather than by
+increasing descriptor complexity.
